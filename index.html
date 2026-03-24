@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>内分泌健康管理中心 - 原创：冬日暖阳</title>
+    <style>
+        :root {
+            --primary-color: #009688;
+            --secondary-color: #e0f2f1;
+            --text-color: #333;
+            --white: #ffffff;
+            --border-radius: 8px;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f7f6;
+            color: var(--text-color);
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: var(--white);
+            padding: 20px 0;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 300;
+        }
+
+        header p {
+            margin: 10px 0 0;
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+        }
+
+        h2 {
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--secondary-color);
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        select,
+        input[type="number"],
+        input[type="file"],
+        input[type="datetime-local"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+
+        select:focus,
+        input:focus {
+            border-color: var(--primary-color);
+            outline: none;
+        }
+
+        .row {
+            display: flex;
+            gap: 20px;
+        }
+
+        .col {
+            flex: 1;
+        }
+
+        .btn {
+            background-color: var(--primary-color);
+            color: var(--white);
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.3s;
+        }
+
+        .btn:hover {
+            background-color: #00796b;
+        }
+
+        /* 不同功能的按钮颜色区分 */
+        .btn-log {
+            background-color: #009688;
+        }
+
+        /* 绿色系：记录数据 */
+        .btn-log:hover {
+            background-color: #00796b;
+        }
+
+        .btn-upload {
+            background-color: #2196F3;
+        }
+
+        /* 蓝色系：上传图片 */
+        .btn-upload:hover {
+            background-color: #1976D2;
+        }
+
+        #result {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            display: none;
+            text-align: center;
+            font-weight: bold;
+            font-size: 18px;
+            line-height: 1.6;
+        }
+
+        .result-normal {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            border: 1px solid #c8e6c9;
+        }
+
+        .result-warning {
+            background-color: #fff9c4;
+            color: #fbc02d;
+            border: 1px solid #fff59d;
+        }
+
+        .result-danger {
+            background-color: #ffcdd2;
+            color: #c62828;
+            border: 1px solid #ef9a9a;
+        }
+
+        .result-error {
+            background-color: #cfd8dc;
+            color: #455a64;
+            border: 1px solid #b0bec5;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background-color: var(--secondary-color);
+            color: #00695c;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        /* 状态提示与预览 */
+        .status-msg {
+            margin-top: 15px;
+            text-align: center;
+            font-size: 14px;
+            display: none;
+            padding: 10px;
+            border-radius: 4px;
+        }
+
+        .status-success {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .status-error {
+            background-color: #ffcdd2;
+            color: #c62828;
+        }
+
+        .preview-container {
+            margin-top: 20px;
+            text-align: center;
+            display: none;
+            border: 1px dashed #ccc;
+            padding: 15px;
+            border-radius: 8px;
+            background: #fafafa;
+        }
+
+        .preview-img {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .preview-link {
+            display: block;
+            margin-top: 10px;
+            color: #2196F3;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .disclaimer {
+            font-size: 12px;
+            color: #888;
+            text-align: center;
+            margin-top: 40px;
+            padding-bottom: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .row {
+                flex-direction: column;
+                gap: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>内分泌健康管理中心</h1>
+        <p>专业血糖评估与档案管理系统</p>
+    </header>
+
+    <div class="container">
+        <!-- 1. 综合评估工具 -->
+        <div class="card">
+            <h2>🩸 综合健康评估</h2>
+            <div class="form-group">
+                <label for="userType">适用人群：</label>
+                <select id="userType">
+                    <option value="adult_undiagnosed">普通成人 (未确诊/筛查)</option>
+                    <option value="adult_diagnosed">糖尿病患者 (已确诊)</option>
+                    <option value="pregnant">妊娠期妇女</option>
+                    <option value="elderly">老年人 (65岁+)</option>
+                    <option value="minor">未成年人</option>
+                </select>
+            </div>
+            <div class="row">
+                <div class="col">
+                    <div class="form-group">
+                        <label for="bsTime">测量状态：</label>
+                        <select id="bsTime">
+                            <option value="fasting">空腹</option>
+                            <option value="premeal">餐前</option>
+                            <option value="postmeal">餐后2小时</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="form-group">
+                        <label for="bloodSugar">血糖 (mmol/L)：</label>
+                        <input type="number" id="bloodSugar" step="0.1" placeholder="例如: 6.5">
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="hba1c">糖化血红蛋白 HbA1c (%)：</label>
+                <input type="number" id="hba1c" step="0.1" placeholder="例如: 5.8">
+            </div>
+            <button class="btn" onclick="calculateHealth()">开始评估</button>
+            <div id="result"></div>
+        </div>
+
+        <!-- 2. 血糖日记录入 (纯数据) -->
+        <div class="card">
+            <h2>📝 血糖日记录入</h2>
+            <p>仅记录数值，用于生成趋势图表。</p>
+
+            <div class="form-group">
+                <label for="logTime">记录时间：</label>
+                <input type="datetime-local" id="logTime" required>
+            </div>
+
+            <div class="row">
+                <div class="col">
+                    <div class="form-group">
+                        <label for="logType">状态：</label>
+                        <select id="logType">
+                            <option value="fasting">空腹</option>
+                            <option value="before_meal">餐前</option>
+                            <option value="after_meal">餐后</option>
+                            <option value="bedtime">睡前</option>
+                            <option value="midnight">凌晨</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="form-group">
+                        <label for="logValue">数值 (mmol/L)：</label>
+                        <input type="number" id="logValue" step="0.1" placeholder="例如: 6.5" required>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn btn-log" onclick="submitBloodLog()">💾 保存记录</button>
+            <div id="logStatus" class="status-msg"></div>
+        </div>
+
+        <!-- 3. 报告图片上传 (纯文件) -->
+        <div class="card">
+            <h2>📷 化验单/报告上传</h2>
+            <p>上传纸质报告照片，作为电子档案备份。</p>
+
+            <div class="form-group">
+                <label for="reportFile">选择图片文件：</label>
+                <input type="file" id="reportFile" accept="image/*">
+                <small style="color:#888;">支持 JPG, PNG，最大 5MB</small>
+            </div>
+
+            <button class="btn btn-upload" onclick="submitReportImage()">☁️ 上传图片</button>
+
+            <div id="uploadStatus" class="status-msg"></div>
+
+            <!-- 图片预览区 -->
+            <div id="imagePreview" class="preview-container">
+                <p style="margin:0 0 10px 0; color:#666; font-weight:bold;">✅ 上传成功</p>
+                <img id="previewImgTag" src="" alt="预览图" class="preview-img">
+                <a id="previewLink" href="#" target="_blank" class="preview-link">🔗 点击查看大图</a>
+            </div>
+        </div>
+
+        <!-- 参考标准 -->
+        <div class="card">
+            <h2>📊 医学参考标准</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>人群</th>
+                        <th>空腹目标</th>
+                        <th>餐后目标</th>
+                        <th>HbA1c</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>普通成人</td>
+                        <td>3.9-6.1</td>
+                        <td>&lt;7.8</td>
+                        <td>&lt;5.7%</td>
+                    </tr>
+                    <tr>
+                        <td>糖尿病患者</td>
+                        <td>4.4-7.0</td>
+                        <td>&lt;10.0</td>
+                        <td>&lt;7.0%</td>
+                    </tr>
+                    <tr>
+                        <td>孕妇</td>
+                        <td>&lt;5.3</td>
+                        <td>&lt;6.7</td>
+                        <td>&lt;6.0%</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="disclaimer">
+        <p>⚠️ <strong>免责声明：</strong> 本工具仅供参考，不能替代医生诊断。</p>
+    </div>
+
+    <script>
+        // === ✨ 亮点功能：自动填充当前时间 ===
+        window.onload = function () {
+            const now = new Date();
+            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+            const timeString = now.toISOString().slice(0, 16);
+            // 同时填充两个地方的时间（如果需要）
+            document.getElementById('logTime').value = timeString;
+        };
+
+        // --- 评估逻辑 ---
+        const standards = {
+            adult_undiagnosed: { name: "普通成人", bs_fasting_high: 6.1, bs_fasting_dia: 7.0, bs_post_high: 7.8, bs_post_dia: 11.1, hba1c_normal: 5.7, hba1c_high: 6.5 },
+            adult_diagnosed: { name: "已确诊患者", bs_fasting_target: 7.0, bs_post_target: 10.0, hba1c_target: 7.0 },
+            pregnant: { name: "妊娠期妇女", bs_fasting_target: 5.3, bs_post_target: 6.7, hba1c_target: 6.0 },
+            elderly: { name: "老年人", bs_fasting_target: 8.0, bs_post_target: 12.0, hba1c_target: 8.0 },
+            minor: { name: "未成年人", bs_fasting_target: 7.0, bs_post_target: 10.0, hba1c_target: 7.5 }
+        };
+
+        function calculateHealth() {
+            const userType = document.getElementById('userType').value;
+            const bsTime = document.getElementById('bsTime').value;
+            const bsVal = parseFloat(document.getElementById('bloodSugar').value);
+            const hba1cVal = parseFloat(document.getElementById('hba1c').value);
+            const resultDiv = document.getElementById('result');
+            const std = standards[userType];
+
+            if (isNaN(bsVal) && isNaN(hba1cVal)) {
+                showResult("error", "请输入至少一项数值");
+                return;
+            }
+
+            let bsMsg = "", hba1cMsg = "", finalStatus = "normal";
+
+            if (!isNaN(bsVal)) {
+                if (bsVal < 3.9) { bsMsg = "⚠️ 低血糖！请立即进食。"; finalStatus = "danger"; }
+                else if (bsVal > 25) { bsMsg = "⚠️ 血糖极高！请立即就医。"; finalStatus = "danger"; }
+                else {
+                    if (userType === 'adult_undiagnosed') {
+                        if (bsTime === 'fasting') {
+                            if (bsVal >= std.bs_fasting_dia) { bsMsg = "达到糖尿病诊断标准。"; finalStatus = "danger"; }
+                            else if (bsVal >= std.bs_fasting_high) { bsMsg = "空腹血糖偏高。"; if (finalStatus !== "danger") finalStatus = "warning"; }
+                            else { bsMsg = "空腹血糖正常。"; }
+                        } else {
+                            if (bsVal >= std.bs_post_dia) { bsMsg = "达到糖尿病诊断参考线。"; finalStatus = "danger"; }
+                            else if (bsVal >= std.bs_post_high) { bsMsg = "血糖偏高。"; if (finalStatus !== "danger") finalStatus = "warning"; }
+                            else { bsMsg = "血糖水平正常。"; }
+                        }
+                    } else {
+                        let targetBs = (bsTime === 'fasting' || bsTime === 'premeal') ? std.bs_fasting_target : std.bs_post_target;
+                        if (bsVal > targetBs) { bsMsg = "控制未达标。"; if (finalStatus !== "danger") finalStatus = "warning"; }
+                        else { bsMsg = "控制理想。"; }
+                    }
+                }
+            }
+
+            if (!isNaN(hba1cVal)) {
+                if (hba1cVal < 4.0) { hba1cMsg = "数值异常偏低！"; finalStatus = "danger"; }
+                else if (hba1cVal > 14.0) { hba1cMsg = "数值异常偏高！"; finalStatus = "danger"; }
+                else {
+                    if (userType === 'adult_undiagnosed') {
+                        if (hba1cVal >= std.hba1c_high) { hba1cMsg = "疑似糖尿病。"; finalStatus = "danger"; }
+                        else if (hba1cVal >= std.hba1c_normal) { hba1cMsg = "处于糖尿病前期。"; if (finalStatus !== "danger") finalStatus = "warning"; }
+                        else { hba1cMsg = "正常。"; }
+                    } else {
+                        if (hba1cVal > std.hba1c_target) { hba1cMsg = "长期控制未达标。"; if (finalStatus !== "danger") finalStatus = "warning"; }
+                        else { hba1cMsg = "长期控制达标。"; }
+                    }
+                }
+            }
+
+            let html = `<h3>评估结果：${std.name}</h3>`;
+            if (bsMsg) html += `<p>🩸 ${bsMsg}</p>`;
+            if (hba1cMsg) html += `<p>📊 ${hba1cMsg}</p>`;
+            let advice = finalStatus === "danger" ? "建议尽快就医。" : (finalStatus === "warning" ? "建议调整生活方式。" : "请继续保持！");
+            html += `<p><strong>💡 ${advice}</strong></p>`;
+            showResult(finalStatus, html);
+        }
+
+        function showResult(status, html) {
+            const div = document.getElementById('result');
+            div.style.display = 'block';
+            div.className = `result-${status}`;
+            div.innerHTML = html;
+        }
+
+        // === 功能 A: 仅提交血糖数据 (JSON) ===
+        async function submitBloodLog() {
+            const timeInput = document.getElementById('logTime');
+            const typeInput = document.getElementById('logType');
+            const valueInput = document.getElementById('logValue');
+            const statusDiv = document.getElementById('logStatus');
+
+            statusDiv.style.display = 'block';
+            statusDiv.className = 'status-msg';
+            statusDiv.innerHTML = '⏳ 正在保存...';
+
+            if (!timeInput.value || !valueInput.value) {
+                statusDiv.innerHTML = "❌ 请填写时间和数值";
+                statusDiv.classList.add('status-error');
+                return;
+            }
+
+            const data = {
+                timestamp: new Date(timeInput.value).toISOString(),
+                type: typeInput.value,
+                value: parseFloat(valueInput.value),
+                note: ""
+            };
+
+            try {
+                const res = await fetch('/api/upload-blood-sugar', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await res.json();
+
+                if (res.ok) {
+                    statusDiv.innerHTML = `✅ ${result.message}`;
+                    statusDiv.classList.add('status-success');
+                    valueInput.value = ''; // 清空数值方便下一次
+                } else {
+                    throw new Error(result.error);
+                }
+            } catch (e) {
+                statusDiv.innerHTML = `❌ 失败: ${e.message}`;
+                statusDiv.classList.add('status-error');
+            }
+        }
+
+        // === 功能 B: 仅上传图片 (File) ===
+        async function submitReportImage() {
+            const fileInput = document.getElementById('reportFile');
+            const statusDiv = document.getElementById('uploadStatus');
+            const previewDiv = document.getElementById('imagePreview');
+            const previewImg = document.getElementById('previewImgTag');
+            const previewLink = document.getElementById('previewLink');
+
+            statusDiv.style.display = 'block';
+            statusDiv.className = 'status-msg';
+            statusDiv.innerHTML = '⏳ 正在上传...';
+            previewDiv.style.display = 'none';
+
+            if (fileInput.files.length === 0) {
+                statusDiv.innerHTML = "❌ 请先选择图片文件";
+                statusDiv.classList.add('status-error');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('bloodReport', fileInput.files[0]);
+
+            try {
+                const res = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                const result = await res.json();
+
+                if (res.ok) {
+                    statusDiv.innerHTML = "✅ 图片上传成功！";
+                    statusDiv.classList.add('status-success');
+
+                    // 显示预览
+                    previewImg.src = result.path;
+                    previewLink.href = result.path;
+                    previewDiv.style.display = 'block';
+
+                    fileInput.value = ''; // 清空文件选择
+                } else {
+                    throw new Error(result.error);
+                }
+            } catch (e) {
+                statusDiv.innerHTML = `❌ 失败: ${e.message}`;
+                statusDiv.classList.add('status-error');
+            }
+        }
+    </script>
+</body>
+
+</html>
